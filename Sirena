@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sirena di Zak</title>
+<style>
+body{margin:0;background:#003b5c;color:white;text-align:center;font-family:Arial;overflow:hidden}
+#sea{position:relative;height:75vh;background:linear-gradient(#0096c7,#023e8a);overflow:hidden}
+.thing{position:absolute;font-size:52px;transform:translate(-50%,-50%)}
+</style>
+</head>
+<body>
+<h2>🧜‍♀️ Sirena di Zak</h2>
+<p>Punti: <span id="score">0</span> - Tocca il mare</p>
+<div id="sea">
+<div id="sirena" class="thing">🧜‍♀️</div>
+<div id="shark" class="thing">🦈</div>
+<div id="star" class="thing">⭐</div>
+</div>
+<script>
+const sea=document.getElementById('sea');
+let sx=50,sy=50,hx=15,hy=20,tx=75,ty=65,score=0;
+function place(){
+sirena.style.left=sx+'%';sirena.style.top=sy+'%';
+shark.style.left=hx+'%';shark.style.top=hy+'%';
+star.style.left=tx+'%';star.style.top=ty+'%';
+}
+sea.addEventListener('pointermove',e=>{
+const r=sea.getBoundingClientRect();
+sx=(e.clientX-r.left)/r.width*100;
+sy=(e.clientY-r.top)/r.height*100;
+});
+setInterval(()=>{
+hx+=(sx-hx)*0.008;hy+=(sy-hy)*0.008;
+if(Math.hypot(sx-tx,sy-ty)<9){
+score++;document.getElementById('score').textContent=score;
+tx=10+Math.random()*80;ty=10+Math.random()*80;
+}
+if(Math.hypot(sx-hx,sy-hy)<9){
+score=0;document.getElementById('score').textContent=0;
+hx=5;hy=5;
+}
+place();
+},30);
+place();
+</script>
+</body>
+</html>
