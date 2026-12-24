@@ -5,45 +5,45 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sirena di Zak</title>
 <style>
-body{margin:0;background:#003b5c;color:white;text-align:center;font-family:Arial;overflow:hidden}
-#sea{position:relative;height:75vh;background:linear-gradient(#0096c7,#023e8a);overflow:hidden}
-.thing{position:absolute;font-size:52px;transform:translate(-50%,-50%)}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#021a2b;color:#fff;text-align:center}
+header{padding:14px}h1{margin:0;font-size:28px}p{opacity:.85}
+canvas{display:block;width:100%;height:72vh;touch-action:none;background:linear-gradient(#00b4d8,#0077b6 45%,#023e8a)}
 </style>
 </head>
 <body>
-<h2>🧜‍♀️ Sirena di Zak</h2>
-<p>Punti: <span id="score">0</span> - Tocca il mare</p>
-<div id="sea">
-<div id="sirena" class="thing">🧜‍♀️</div>
-<div id="shark" class="thing">🦈</div>
-<div id="star" class="thing">⭐</div>
-</div>
+<header><h1>🧜‍♀️ Sirena di Zak</h1><p>Punti: <b id="score">0</b> · Muovi il dito nel mare</p></header>
+<canvas id="sea"></canvas>
 <script>
-const sea=document.getElementById('sea');
-let sx=50,sy=50,hx=15,hy=20,tx=75,ty=65,score=0;
-function place(){
-sirena.style.left=sx+'%';sirena.style.top=sy+'%';
-shark.style.left=hx+'%';shark.style.top=hy+'%';
-star.style.left=tx+'%';star.style.top=ty+'%';
+const c=document.getElementById('sea'),x=c.getContext('2d');
+let W,H,score=0,t=0;
+let m={x:.5,y:.55,tx:.5,ty:.55},s={x:.15,y:.25},star={x:.75,y:.35};
+let bubbles=Array.from({length:45},()=>({x:Math.random(),y:Math.random(),r:2+Math.random()*7,v:.0005+Math.random()*.0015}));
+function resize(){W=c.width=c.clientWidth*devicePixelRatio;H=c.height=c.clientHeight*devicePixelRatio}
+addEventListener('resize',resize);resize();
+c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();m.tx=(e.clientX-r.left)/r.width;m.ty=(e.clientY-r.top)/r.height});
+function emoji(e,px,py,size,flip){
+x.save();x.translate(px*W,py*H);if(flip)x.scale(-1,1);
+x.font=size*devicePixelRatio+'px serif';x.textAlign='center';x.textBaseline='middle';
+x.shadowColor='rgba(255,255,255,.8)';x.shadowBlur=18*devicePixelRatio;
+x.fillText(e,0,Math.sin(t/18)*5*devicePixelRatio);x.restore();
 }
-sea.addEventListener('pointermove',e=>{
-const r=sea.getBoundingClientRect();
-sx=(e.clientX-r.left)/r.width*100;
-sy=(e.clientY-r.top)/r.height*100;
-});
-setInterval(()=>{
-hx+=(sx-hx)*0.008;hy+=(sy-hy)*0.008;
-if(Math.hypot(sx-tx,sy-ty)<9){
-score++;document.getElementById('score').textContent=score;
-tx=10+Math.random()*80;ty=10+Math.random()*80;
+function draw(){
+t++;x.clearRect(0,0,W,H);
+let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#48cae4');g.addColorStop(.5,'#0077b6');g.addColorStop(1,'#03045e');
+x.fillStyle=g;x.fillRect(0,0,W,H);
+x.fillStyle='rgba(255,255,255,.18)';
+for(let i=0;i<5;i++){x.beginPath();x.ellipse(W*(.15+i*.2),H*.08+Math.sin(t/30+i)*8,90*devicePixelRatio,18*devicePixelRatio,0,0,7);x.fill()}
+bubbles.forEach(b=>{b.y-=b.v;if(b.y<0)b.y=1;x.beginPath();x.arc(b.x*W,b.y*H,b.r*devicePixelRatio,0,7);x.strokeStyle='rgba(255,255,255,.55)';x.stroke()});
+m.x+=(m.tx-m.x)*.16;m.y+=(m.ty-m.y)*.16;
+s.x+=(m.x-s.x)*.004;s.y+=(m.y-s.y)*.004;
+if(Math.hypot(m.x-star.x,m.y-star.y)<.09){score++;document.getElementById('score').textContent=score;star.x=.1+Math.random()*.8;star.y=.15+Math.random()*.7}
+if(Math.hypot(m.x-s.x,m.y-s.y)<.08){score=0;document.getElementById('score').textContent=0;s.x=.05;s.y=.1}
+emoji('⭐',star.x,star.y,42);
+emoji('🦈',s.x,s.y,64,s.x>m.x);
+emoji('🧜‍♀️',m.x,m.y,72,m.tx<m.x);
+requestAnimationFrame(draw);
 }
-if(Math.hypot(sx-hx,sy-hy)<9){
-score=0;document.getElementById('score').textContent=0;
-hx=5;hy=5;
-}
-place();
-},30);
-place();
+draw();
 </script>
 </body>
 </html>
